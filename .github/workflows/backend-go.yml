@@ -1,0 +1,73 @@
+name: Go backend
+
+on:
+  pull_request:
+    paths:
+      - "backend/**"
+      - ".github/workflows/backend-go.yml"
+      - "Makefile"
+      - "compose.yaml"
+      - ".env.example"
+  push:
+    branches: [main]
+    paths:
+      - "backend/**"
+      - ".github/workflows/backend-go.yml"
+      - "Makefile"
+      - "compose.yaml"
+      - ".env.example"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        if: hashFiles('backend/**/*.go') != ''
+        with:
+          go-version-file: backend/go.mod
+          cache-dependency-path: backend/go.*
+      - name: Check formatting
+        if: hashFiles('backend/**/*.go') != ''
+        run: make fmt-check
+      - name: Go vet
+        if: hashFiles('backend/**/*.go') != ''
+        run: make vet
+      - name: Install tools
+        if: hashFiles('backend/**/*.go') != ''
+        run: make tools
+      - name: Go lint
+        if: hashFiles('backend/**/*.go') != ''
+        run: make lint
+      - name: Build Go service
+        if: hashFiles('backend/**/*.go') != ''
+        run: |
+          if [ -d cmd/app ]; then
+            make build
+          else
+            go build ./...
+          fi
+
+  test:
+    needs: lint
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        if: hashFiles('backend/**/*.go') != ''
+        with:
+          go-version-file: backend/go.mod
+          cache-dependency-path: backend/go.*
+      - name: Go tests
+        if: hashFiles('backend/**/*.go') != ''
+        run: make test
