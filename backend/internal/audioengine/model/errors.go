@@ -11,4 +11,5 @@ var (
 	ErrMissingChunk      = errors.New("missing WAV chunk")
 	ErrUnsupportedFormat = errors.New("unsupported WAV audio format")
 	ErrAudioTooLong      = errors.New("WAV duration exceeds 30 seconds")
+	ErrCreateWAV         = errors.New("failed to create WAV file")
 )

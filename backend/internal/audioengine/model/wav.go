@@ -10,7 +10,7 @@ type WawHeader struct {
 type Wav struct {
 	Header  WawHeader
 	Format  FmtChunkPayload
-	Samples []int16
+	Samples []float32
 }
 
 type FmtChunkPayload struct {
