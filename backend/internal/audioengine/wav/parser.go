@@ -115,9 +115,9 @@ func VaildateAudioData(wav *model.Wav, chunkName string, payload []byte) error {
 		if len(payload) == 0 || len(payload)%2 != 0 {
 			return fmt.Errorf("%w: data chunk must contain complete 16-bit samples", model.ErrInvalidChunkSize)
 		}
-		wav.Samples = make([]int16, len(payload)/2)
+		wav.Samples = make([]float32, len(payload)/2)
 		for i := range wav.Samples {
-			wav.Samples[i] = int16(binary.LittleEndian.Uint16(payload[i*2 : i*2+2]))
+			wav.Samples[i] = float32(int16(binary.LittleEndian.Uint16(payload[i*2 : i*2+2])))
 		}
 
 	default:
