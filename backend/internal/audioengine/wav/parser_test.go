@@ -37,8 +37,8 @@ func TestParsingWav(t *testing.T) {
 
 	mono := createTestData(1, 1, 44100, 16, 44100)
 	copy(mono[44:], "\x00\x00\x01\x00\xff\xff\xff\x7f\x00\x80")
-	monoSamples := make([]int16, 44100)
-	copy(monoSamples, []int16{0, 1, -1, 32767, -32768})
+	monoSamples := make([]float32, 44100)
+	copy(monoSamples, []float32{0, 1, -1, 32767, -32768})
 
 	junk := []byte("JUNK\x03\x00\x00\x00abc\x00")
 	monoWithJunk := make([]byte, 0, len(mono)+len(junk))
@@ -49,8 +49,8 @@ func TestParsingWav(t *testing.T) {
 
 	stereo := createTestData(1, 2, 48000, 16, 24000)
 	copy(stereo[44:], "\xe8\x03\x30\xf8\xb8\x0b\x60\xf0")
-	stereoSamples := make([]int16, 48000)
-	copy(stereoSamples, []int16{1000, -2000, 3000, -4000})
+	stereoSamples := make([]float32, 48000)
+	copy(stereoSamples, []float32{1000, -2000, 3000, -4000})
 
 	testTable := []struct {
 		TestName      string
@@ -106,7 +106,7 @@ func TestParsingWav(t *testing.T) {
 					BitDepth:        16,
 					Duration:        2 * time.Second / 44100,
 				},
-				Samples: []int16{1000, -1000},
+				Samples: []float32{1000, -1000},
 			},
 		},
 		{
@@ -208,7 +208,7 @@ func TestParsingWav(t *testing.T) {
 					BitDepth:        16,
 					Duration:        30 * time.Second,
 				},
-				Samples: make([]int16, 30*44100),
+				Samples: make([]float32, 30*44100),
 			},
 		},
 		{
@@ -231,6 +231,7 @@ func TestParsingWav(t *testing.T) {
 			_, err = file.Seek(0, 0)
 			require.NoError(t, err)
 			wav, err := p.ParseWav(file)
+			t.Log(wav, tt.ExpectedWav)
 			if tt.ExpectedError != nil {
 				assert.ErrorIs(t, err, tt.ExpectedError)
 				return
